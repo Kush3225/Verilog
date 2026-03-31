@@ -211,3 +211,48 @@ module subtractor (
     assign out = in1 - in2;
     
 endmodule
+
+//Testbench 
+
+`timescale 1ns/1ps
+
+module tb_topmodule;
+
+    reg clk, start;
+    reg [15:0] data_in;
+    wire done;
+
+    topmodule DUT(.clk(clk), .data_in(data_in), .start(start), .done(done));
+
+    always #5 clk = ~clk;
+
+    initial begin
+        clk = 0; start = 0; data_in = 0;
+
+        // Test 1: GCD(48, 18) = 6
+        data_in = 16'd48; start = 1;
+        @(negedge clk); start = 0;
+        data_in = 16'd18;
+        wait(done); $display("Test 1 done (GCD should be 6)");
+        @(negedge clk);
+
+        // Test 2: GCD(100, 75) = 25
+        data_in = 16'd100; start = 1;
+        @(negedge clk); start = 0;
+        data_in = 16'd75;
+        wait(done); $display("Test 2 done (GCD should be 25)");
+        @(negedge clk);
+
+        // Test 3: A == B → GCD(7, 7) = 7
+        data_in = 16'd7; start = 1;
+        @(negedge clk); start = 0;
+        data_in = 16'd7;
+        wait(done); $display("Test 3 done (GCD should be 7)");
+        @(negedge clk);
+
+        $finish;
+    end
+
+endmodule
+
+
